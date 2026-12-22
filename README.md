@@ -18,6 +18,10 @@
 
 [论文库使用说明](scripts/data_collect/README.md) 包含按官方目录采集论文、使用已有快照、在全库或入选范围内检索，以及入选论文 PDF 的下载和逐篇精筛。
 
+## 论文复现
+
+[论文复现使用说明](scripts/reproduction/README.md) 包含准备论文与共享材料、安装与隔离调用 Codex CLI、可选的黑盒实验模型代理、生成与定稿复现任务、批量执行 Agent 复现，以及人工与 Agent 双路线提交的独立会话离线评审。任务契约与四维 100 分封闭分档评审设计规范见[论文复现任务设计指南](.agents/skills/repro-task-tuning/SKILL.md)。
+
 ## 环境配置
 
 本项目使用 Python 3.13、OpenJDK 17、Docker Compose、Bash 和 `curl`。macOS 可使用本机 Python 和 Java；Windows 可在 WSL2 Ubuntu 中运行。以下系统安装命令以 Ubuntu 为例。
