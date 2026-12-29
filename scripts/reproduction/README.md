@@ -12,7 +12,7 @@ papers='1,4-17,19,20,21-22,60'
 
 ## 1. 准备论文和 HDFS
 
-将团队共享的 `reproduction-materials-60.jsonl` 放到 `data/imports/cs-paper-library/`，或用 `--manifest` 指定文件。清单来源是 [团队论文库](https://huggingface.co/datasets/kmsgk/cs-paper-library)。全量语料 ZIP 与这一步无关。
+将团队共享的 `reproduction-materials-60.jsonl` 放到 `data/imports/cs-paper-library/`，或用 `--manifest` 指定文件。清单来源是 [团队论文库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-library)。全量语料 ZIP 与这一步无关。
 
 先启动 Docker，首次初始化 HDFS 卷见[论文库文档](../data_collect/README.md#启动-hdfs-和-elasticsearch)。已有卷直接启动所需的 HDFS 服务：
 
