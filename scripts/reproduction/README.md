@@ -1,5 +1,7 @@
 # 论文复现
 
+前三阶段的书目与筛选证据见[公开论文库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-library)，下载与复查见[论文库说明](../data_collect/README.md)。本页面向第四、五阶段。选定的 60 篇论文及 89 份正式提交见[复现材料库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-reproduction)，按[逐篇索引](https://huggingface.co/datasets/bigdata-course-team/cs-paper-reproduction/blob/main/submission/papers.md)查阅时需要读取权限。
+
 在仓库根目录用 Python 3.13（或 Ubuntu 24.04 自带的 Python 3.12）运行。Windows 用户在 WSL Ubuntu 中执行。脚本只用 Python 标准库，实验依赖按论文配置。先设置要处理的论文序号。
 
 ```bash

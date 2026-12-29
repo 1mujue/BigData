@@ -1,5 +1,75 @@
 # 论文采集、检索与筛选
 
+## 前三阶段复跑指南
+
+从项目根目录执行。只核对已交付的筛选结果可直接走下面的路径 A。重建索引、重新检索或重新调用模型请走路径 B。公开[论文库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-library)不含 500 篇全文，也不含完整向量缓存。
+
+### 路径 A　核对 500 篇候选和 60 篇入选论文
+
+使用 Bash、curl 和 Python 3，无需 Docker、模型密钥或下载全库。以下地址固定在期末快照，文件保存到独立目录。
+
+```bash
+base=https://huggingface.co/datasets/bigdata-course-team/cs-paper-library/resolve/6e8df24f3052a4914b3bf9d89ce1d9d533ca9852
+mkdir -p data/course-library
+for file in selected-500.jsonl screening-scores-500.jsonl screening-topics.json selection.json ranked.jsonl; do
+  curl -fL --retry 3 "$base/$file" -o "data/course-library/$file" || break
+done
+python - <<'PY'
+from pathlib import Path
+import json
+base = Path("data/course-library")
+def read(name):
+    with (base / name).open(encoding="utf-8") as f:
+        if name.endswith(".json"):
+            return json.load(f)
+        return [json.loads(line) for line in f if line.strip()]
+short = read("selected-500.jsonl")
+scores = read("screening-scores-500.jsonl")
+topics = read("screening-topics.json")
+chosen = read("selection.json")
+ranked = read("ranked.jsonl")
+ids = {row["paper_id"] for row in short}
+keys = {row["topic_id"] for row in topics}
+assert len(short) == len(ids) == 500 and len(keys) == len(topics) == 14
+assert len(scores) == 7000
+assert {(row["paper_id"], row["topic_id"]) for row in scores} == {(i, k) for i in ids for k in keys}
+order = [row["paper_id"] for row in chosen]
+assert len(order) == len(set(order)) == 60 and set(order) <= ids
+assert order == [row["paper_id"] for row in ranked]
+print("500 篇，14 个主题，7000 条分数，60 篇入选。编号与排序一致。")
+PY
+```
+
+检查通过说明归档文件之间的 ID、数量和顺序一致。主题分数只覆盖入选粗筛的 500 篇，不能仅据此重算全部 72,313 篇的名次。`selection.json` 给出选择理由，`ranked.jsonl` 提供精筛评分和证据。按当前固定版本的行号从 1 起查[逐篇复现目录](https://huggingface.co/datasets/bigdata-course-team/cs-paper-reproduction/blob/main/submission/papers.md)。重新筛选后请按 ID 和标题关联。
+
+### 路径 B　重建语料、索引并重新筛选
+
+1. 按[项目环境说明](../../README.md#环境配置)安装依赖，先执行本文的[服务启动步骤](#启动-hdfs-和-elasticsearch)。仅全新空卷需要初始化。使用已有快照时跳过在线采集。
+2. 下载并解压快照。解压后从 `corpus-72313/` 读取书目和清单，校验行数后交给 Spark 建表。
+
+```bash
+mkdir -p data/course-library
+curl -fL --retry 3 https://huggingface.co/datasets/bigdata-course-team/cs-paper-library/resolve/6e8df24f3052a4914b3bf9d89ce1d9d533ca9852/corpus-72313.zip -o data/course-library/corpus.zip
+python -m zipfile -e data/course-library/corpus.zip data/course-library/snapshot
+snapshot=data/course-library/snapshot/corpus-72313
+test -f "$snapshot/manifest.json" && python -c 'import sys; assert sum(bool(line.strip()) for line in open(sys.argv[1], "rb")) == 72313' "$snapshot/papers.jsonl" &&
+  python -m scripts.data_collect build-corpus "$snapshot"
+```
+
+3. [建索引与粗筛](#建索引与粗筛)时将示例中的 `data/corpus/example` 换成 `"$snapshot"`，先配置嵌入服务。可先用文末的 `verify_pipeline.sh` 做单篇流程验证，参数同样换为实际快照目录。它仍需运行中的 HDFS、Elasticsearch、可用的嵌入服务或缓存，及可下载的论文。
+4. 按下文收集 PDF，再把实际运行目录替换到 `fine-screen prepare-inputs` 的 `--pdf-run`。公开的 500 篇名单是书目子集，不能直接替代含配置、摘要等文件的完整粗筛运行目录。精筛还需配置阅读模型，导出前由组员确定入选理由。
+5. 各阶段分别检查建表覆盖统计、粗筛 `summary.json`、PDF 入库日志和精筛导出结果。仓库的来源、检索配置和读者配置都是示例。默认每主题取 200 篇，不能保证重跑仍得到同一批 500 篇。历史结果按路径 A 核查。
+
+### 本地自检
+
+安装依赖后可先不启动外部服务。未启用 Elasticsearch 集成测试时，相关检查会跳过。
+
+```bash
+python -m unittest discover -s tests -p 'test_collect*.py'
+python -m unittest discover -s tests -p 'test_retrieval.py'
+python -m unittest discover -s tests -p 'test_fine*.py'
+```
+
 先按[仓库环境配置](../../README.md#环境配置)安装依赖，再[启动 HDFS 和 Elasticsearch](#启动-hdfs-和-elasticsearch)。以下命令均在仓库根目录执行。
 
 ## 准备候选语料

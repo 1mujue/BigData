@@ -1,6 +1,15 @@
 # 大数据技术与实践课程项目
 
-这是北京大学软件与微电子学院研一上学期《大数据技术与实践》课程的小组项目。我们先用大数据技术搜集、管理和筛选计算机领域的论文，再选定复现任务，比较 Agent 与人工独立复现的过程和结果。课程计划平均每人处理 10 篇论文。
+这是北京大学软件与微电子学院研一上学期《大数据技术与实践》课程的小组项目。我们先用大数据技术搜集、管理和筛选计算机领域的论文，再选定复现任务，比较 Agent 与人工独立复现的过程和结果。本组最终每人负责 20 篇论文的 Agent 复现，另选其中部分论文进行人工对照。
+
+## 期末交付与复跑入口
+
+| 阶段 | 材料 | 如何核对 |
+|---|---|---|
+| 一至三：采集、存储、筛选 | [公开论文库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-library) · [复跑说明](scripts/data_collect/README.md) | 72,313 条书目、500 篇粗筛候选、7,000 条主题评分和 60 篇入选记录。可先用 Python 标准库核对名单。 |
+| 四至五：任务设计、复现、评审 | [复现材料库](https://huggingface.co/datasets/bigdata-course-team/cs-paper-reproduction) · [审核指南](https://huggingface.co/datasets/bigdata-course-team/cs-paper-reproduction/blob/main/submission/README.md) · [执行说明](scripts/reproduction/README.md) | 60 份 Agent 提交、29 份人工提交及对应评审。访问复现材料需要读取权限。 |
+
+公开论文库提供元数据和筛选结果。对应论文 PDF、任务和评审在复现材料库中。按本次归档的 `ranked.jsonl` 从第 1 行开始计数，第 N 行对应 `paper-N`。跨版本核对请使用 `paper_id` 和标题，不要把新排序当作原编号。
 
 ## 项目阶段
 
